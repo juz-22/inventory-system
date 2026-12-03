@@ -1,6 +1,6 @@
 import { dispatchCommand } from "./commandDispatcher.js";
 
-export async function businessCopilot(command) {
+export async function businessCopilot(command, userId) {
   const cleanedCommand = command
     .trim()
     .toLowerCase();
@@ -11,7 +11,7 @@ export async function businessCopilot(command) {
   // - Voice Commands
   // - LLM Integration
 
-  const result = await dispatchCommand(cleanedCommand);
+  const result = await dispatchCommand(cleanedCommand, userId);
 
   return {
     success: true,

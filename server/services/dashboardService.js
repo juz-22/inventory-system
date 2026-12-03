@@ -1,14 +1,17 @@
 import prisma from "../prisma/prismaClient.js";
 
-export async function getDashboardData() {
+export async function getDashboardData(userId) {
   // ----------------------------
   // Products
   // ----------------------------
 
-  const totalProducts = await prisma.product.count();
+  const totalProducts = await prisma.product.count({
+    where: { userId },
+  });
 
   const lowStock = await prisma.product.count({
     where: {
+      userId,
       stock: {
         lte: 5,
       },
@@ -25,6 +28,7 @@ export async function getDashboardData() {
 
   const salesToday = await prisma.sale.findMany({
     where: {
+      userId,
       createdAt: {
         gte: today,
       },
@@ -42,7 +46,9 @@ export async function getDashboardData() {
   // Inventory Value
   // ----------------------------
 
-  const inventory = await prisma.product.findMany();
+  const inventory = await prisma.product.findMany({
+    where: { userId },
+  });
 
   const inventoryValue = inventory.reduce(
     (total, product) =>
@@ -56,6 +62,7 @@ export async function getDashboardData() {
 
   const recentActivity =
     await prisma.activityLog.findMany({
+      where: { userId },
       orderBy: {
         createdAt: "desc",
       },

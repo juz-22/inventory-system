@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import axios from "axios";
+import { apiRequest } from "../services/api/apiClient";
 
 import {
   FaHistory,
@@ -14,27 +14,23 @@ function Activity() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchLogs();
-  }, []);
-
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await axios.get(
-        `${import.meta.env.VITE_API_URL}/activity`
-      );
-
-      setLogs(response.data);
+      setLogs(await apiRequest("/activity"));
     } catch (error) {
-      console.log(error);
+      console.error(error);
       setError("Failed to load activity history.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
 
   // Get icon for action type
   const getActionIcon = (action) => {

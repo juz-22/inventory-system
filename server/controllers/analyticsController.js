@@ -12,7 +12,7 @@ export const getAnalyticsData = async (
 ) => {
   try {
     const analyticsData =
-      await getAnalyticsService();
+      await getAnalyticsService(req.user.id);
 
     res.json(analyticsData);
   } catch (error) {

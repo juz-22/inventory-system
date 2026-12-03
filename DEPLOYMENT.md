@@ -5,7 +5,8 @@
 1. Create a Railway service from this repository.
 2. Set the service root directory to `server`.
 3. In the Railway service Variables settings, set `DATABASE_URL` to the production PostgreSQL connection string.
-4. Set `OPENAI_API_KEY` and `SALES_ADMIN_PASSWORD` in Railway.
+4. Set `JWT_SECRET`, `OPENAI_API_KEY`, and `SALES_ADMIN_PASSWORD` in Railway. Use a
+   long, randomly generated `JWT_SECRET` and keep it out of source control.
 5. Deploy the API service.
 
 The service runs a lockfile-based dependency install, Prisma client generation, and migrations
@@ -32,8 +33,10 @@ The `client/vercel.json` rewrite keeps React Router routes working on refresh.
 The Import Products page parses CSV files in the browser and sends the rows as JSON to
 `POST /api/inventory/upload`. The CSV must contain `name`, `category`, `price`, and
 either `stock` or `quantity` columns. `quantity` is mapped to the database's `stock`
-field. Product names are unique in the current Prisma schema, so duplicate names are
-skipped; the response `count` is the number of newly inserted products.
+field. Product names are unique within each account, so duplicate names in that account are
+skipped; the response `count` is the number of newly inserted products. Existing
+unowned inventory is assigned to the first existing account during migration, or to
+the first account created after migration.
 
 Configure these production variables:
 
@@ -41,6 +44,7 @@ Configure these production variables:
 | --- | --- | --- |
 | Vercel (client project) | `VITE_API_URL` | Railway API base URL ending in `/api` |
 | Railway (API service) | `DATABASE_URL` | Railway PostgreSQL connection string |
+| Railway (API service) | `JWT_SECRET` | Long, randomly generated signing secret |
 | Railway (API service) | `CLIENT_ORIGINS` | Comma-separated exact origins for custom frontend domains, e.g. `https://inventory.example.com,https://admin.example.com` |
 
 HTTPS `*.vercel.app` origins are allowed automatically by the API. `CLIENT_ORIGINS`

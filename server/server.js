@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 
+import authRoutes, { requireAuth } from "./Auth.js";
 import productRoutes from "./routes/productRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
@@ -52,7 +53,7 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 
 // ==========================================
-// Health Check
+// Health Check (public)
 // ==========================================
 
 app.get("/", (req, res) => {
@@ -60,31 +61,37 @@ app.get("/", (req, res) => {
 });
 
 // ==========================================
-// API Routes
+// Authentication (public: signup, login)
+// ==========================================
+
+app.use("/api/auth", authRoutes);
+
+// ==========================================
+// API Routes (all require a signed-in user)
 // ==========================================
 
 // Products
-app.use("/api/products", productRoutes);
-app.use("/api/import", importRoutes);
-app.use("/api/inventory", inventoryRoutes);
+app.use("/api/products", requireAuth, productRoutes);
+app.use("/api/import", requireAuth, importRoutes);
+app.use("/api/inventory", requireAuth, inventoryRoutes);
 
 // AI
-app.use("/api/ai", aiRoutes);
+app.use("/api/ai", requireAuth, aiRoutes);
 
 // Activity
-app.use("/api/activity", activityRoutes);
+app.use("/api/activity", requireAuth, activityRoutes);
 
 // Sales
-app.use("/api/sales", salesRoutes);
+app.use("/api/sales", requireAuth, salesRoutes);
 
 // Dashboard
-app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/dashboard", requireAuth, dashboardRoutes);
 
 // Business Health / Analytics
-app.use("/api/analytics", analyticsRoutes);
+app.use("/api/analytics", requireAuth, analyticsRoutes);
 
 // Business Command Center
-app.use("/api/command", commandRoutes);
+app.use("/api/command", requireAuth, commandRoutes);
 
 // ==========================================
 // 404 Handler

@@ -13,7 +13,7 @@ export const executeCommand = async (req, res) => {
     }
 
     const result =
-  await businessCopilot(command);
+      await businessCopilot(command, req.user.id);
     return res.status(200).json({
       success: true,
       ...result,

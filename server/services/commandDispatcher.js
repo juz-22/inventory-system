@@ -34,7 +34,7 @@ function normalizeCommand(command) {
 // Dispatcher
 // ======================================================
 
-export async function dispatchCommand(command) {
+export async function dispatchCommand(command, userId) {
   try {
     const { cmd, normalizedCommand } =
       normalizeCommand(command);
@@ -50,6 +50,7 @@ export async function dispatchCommand(command) {
 
       const sales = await prisma.sale.findMany({
         where: {
+          userId,
           createdAt: {
             gte: today,
           },
@@ -84,6 +85,7 @@ export async function dispatchCommand(command) {
 
       const sales = await prisma.sale.findMany({
         where: {
+          userId,
           createdAt: {
             gte: today,
           },
@@ -122,7 +124,7 @@ export async function dispatchCommand(command) {
     // ==========================================
 
     if (normalizedCommand === "low stock") {
-      const analytics = await getBusinessAnalytics();
+      const analytics = await getBusinessAnalytics(userId);
 
       return {
         type: "lowStock",
@@ -142,7 +144,7 @@ export async function dispatchCommand(command) {
     // ==========================================
 
     if (normalizedCommand === "inventory value") {
-      const analytics = await getBusinessAnalytics();
+      const analytics = await getBusinessAnalytics(userId);
 
       return {
         type: "inventoryValue",
@@ -166,7 +168,7 @@ export async function dispatchCommand(command) {
     // ==========================================
 
     if (normalizedCommand === "business health") {
-      const analytics = await getBusinessAnalytics();
+      const analytics = await getBusinessAnalytics(userId);
 
       return {
         type: "businessHealth",
@@ -205,7 +207,7 @@ export async function dispatchCommand(command) {
       normalizedCommand === "business analytics" ||
       normalizedCommand === "analytics"
     ) {
-      const analytics = await getBusinessAnalytics();
+      const analytics = await getBusinessAnalytics(userId);
 
       return {
         type: "analytics",
@@ -230,6 +232,7 @@ export async function dispatchCommand(command) {
       const product =
         await prisma.product.findFirst({
           where: {
+            userId,
             name: {
               contains: search,
               mode: "insensitive",
@@ -272,6 +275,7 @@ export async function dispatchCommand(command) {
       const products =
         await prisma.product.findMany({
           where: {
+            userId,
             OR: [
               {
                 name: {
@@ -319,6 +323,9 @@ export async function dispatchCommand(command) {
     ) {
       const products =
         await prisma.product.findMany({
+          where: {
+            userId,
+          },
           orderBy: {
             name: "asc",
           },
@@ -345,6 +352,9 @@ export async function dispatchCommand(command) {
     ) {
       const sales =
         await prisma.sale.findMany({
+          where: {
+            userId,
+          },
           orderBy: {
             createdAt: "desc",
           },

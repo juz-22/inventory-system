@@ -1,6 +1,4 @@
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api";
+import { authFetch } from "../authClient";
 
 // ----------------------------
 // Generic API Request
@@ -11,10 +9,7 @@ export async function apiRequest(
   options = {}
 ) {
   try {
-    const response = await fetch(
-      `${API_URL}${endpoint}`,
-      options
-    );
+    const response = await authFetch(endpoint, options);
 
     const data =
       await response.json();

@@ -1,23 +1,11 @@
-import axios from "axios";
-
-// ----------------------------------
-// API Base URL
-// ----------------------------------
-
-const API =
-  `${import.meta.env.VITE_API_URL}/products`;
+import { apiRequest } from "./api/apiClient";
 
 // ----------------------------------
 // Get Products
 // ----------------------------------
 
 export const getProducts = async () => {
-
-  const response =
-    await axios.get(API);
-
-  return response.data;
-
+  return apiRequest("/products");
 };
 
 // ----------------------------------
@@ -28,14 +16,10 @@ export const createProduct = async (
   product
 ) => {
 
-  const response =
-    await axios.post(
-      API,
-      product
-    );
-
-  return response.data;
-
+  return apiRequest("/products", {
+    method: "POST",
+    body: JSON.stringify(product),
+  });
 };
 
 // ----------------------------------
@@ -47,14 +31,10 @@ export const updateProduct = async (
   product
 ) => {
 
-  const response =
-    await axios.put(
-      `${API}/${id}`,
-      product
-    );
-
-  return response.data;
-
+  return apiRequest(`/products/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(product),
+  });
 };
 
 // ----------------------------------
@@ -67,17 +47,12 @@ export const updateProductStock =
     stock
   ) => {
 
-    const response =
-      await axios.put(
-        `${API}/${id}/stock`,
-        {
-          stock: typeof stock === "object"
-            ? stock.stock
-            : stock,
-        }
-      );
-
-    return response.data;
+    return apiRequest(`/products/${id}/stock`, {
+      method: "PUT",
+      body: JSON.stringify({
+        stock: typeof stock === "object" ? stock.stock : stock,
+      }),
+    });
 
   };
 
@@ -91,15 +66,10 @@ export const receiveStock =
     quantity
   ) => {
 
-    const response =
-      await axios.put(
-        `${API}/${id}/receive`,
-        {
-          quantity,
-        }
-      );
-
-    return response.data;
+    return apiRequest(`/products/${id}/receive`, {
+      method: "PUT",
+      body: JSON.stringify({ quantity }),
+    });
 
   };
 
@@ -110,11 +80,8 @@ export const receiveStock =
 export const deleteProduct =
   async (id) => {
 
-    const response =
-      await axios.delete(
-        `${API}/${id}`
-      );
-
-    return response.data;
+    return apiRequest(`/products/${id}`, {
+      method: "DELETE",
+    });
 
   };

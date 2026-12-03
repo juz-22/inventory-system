@@ -7,6 +7,9 @@ export const getActivityLogs = async (
   try {
     const logs =
       await prisma.activityLog.findMany({
+        where: {
+          userId: req.user.id,
+        },
         orderBy: {
           createdAt: "desc",
         },

@@ -6,7 +6,7 @@ export const getDashboardData = async (
 ) => {
   try {
     const dashboardData =
-      await getDashboardService();
+      await getDashboardService(req.user.id);
 
     res.json(dashboardData);
   } catch (error) {

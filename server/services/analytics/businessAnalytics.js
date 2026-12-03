@@ -1,10 +1,10 @@
 import prisma from "../../prisma/prismaClient.js";
 
-export async function getBusinessAnalytics() {
+export async function getBusinessAnalytics(userId) {
   const [products, sales, activity] = await Promise.all([
-    prisma.product.findMany(),
-    prisma.sale.findMany(),
-    prisma.activityLog.findMany(),
+    prisma.product.findMany({ where: { userId } }),
+    prisma.sale.findMany({ where: { userId } }),
+    prisma.activityLog.findMany({ where: { userId } }),
   ]);
 
   const totalRevenue = sales.reduce(

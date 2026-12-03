@@ -49,6 +49,7 @@ export const uploadInventory = async (req, res) => {
     stock: item.stock,
     price: item.price,
     stockStatus: "OPENING_STOCK",
+    userId: req.user.id,
   }));
 
   try {
@@ -64,6 +65,7 @@ export const uploadInventory = async (req, res) => {
             action: "Imported Products",
             productName: `${result.count} Products`,
             details: `${result.count} product(s) imported from CSV`,
+            userId: req.user.id,
           },
         });
       }

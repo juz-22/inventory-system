@@ -4,7 +4,7 @@ import prisma from "../prisma/prismaClient.js";
 // Business Health / Analytics
 // ==========================================
 
-export async function getAnalyticsData() {
+export async function getAnalyticsData(userId) {
   const now = new Date();
 
   // ==========================================
@@ -31,6 +31,9 @@ export async function getAnalyticsData() {
   // ==========================================
 
   const sales = await prisma.sale.findMany({
+    where: {
+      userId,
+    },
     orderBy: {
       createdAt: "asc",
     },
@@ -113,7 +116,9 @@ export async function getAnalyticsData() {
   // ==========================================
 
   const products =
-    await prisma.product.findMany();
+    await prisma.product.findMany({
+      where: { userId },
+    });
 
   const totalProducts =
     products.length;

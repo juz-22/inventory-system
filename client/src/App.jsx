@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 
+import AuthGate from "./components/AuthGate";
 import MainLayout from "./layouts/MainLayout";
 
 import Dashboard from "./pages/Dashboard";
@@ -15,80 +16,35 @@ import Analytics from "./pages/Analytics";
 
 function App() {
   return (
-    <Routes>
+    <AuthGate>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          {/* Dashboard */}
+          <Route index element={<Dashboard />} />
 
-      <Route
-        path="/"
-        element={<MainLayout />}
-      >
+          {/* Products */}
+          <Route path="products" element={<Products />} />
+          <Route path="import-products" element={<ImportProducts />} />
 
-        {/* Dashboard */}
+          {/* Sales */}
+          <Route path="sales" element={<Sales />} />
+          <Route path="sales-history" element={<SalesHistory />} />
 
-        <Route
-          index
-          element={<Dashboard />}
-        />
+          {/* Receipt */}
+          <Route path="receipt/:receiptNumber" element={<Receipt />} />
 
-        {/* Products */}
+          {/* Business */}
+          <Route path="orders" element={<Orders />} />
+          <Route path="suppliers" element={<Suppliers />} />
 
-        <Route
-          path="products"
-          element={<Products />}
-        />
+          {/* Activity */}
+          <Route path="activity" element={<Activity />} />
 
-        <Route
-          path="import-products"
-          element={<ImportProducts />}
-        />
-
-        {/* Sales */}
-
-        <Route
-          path="sales"
-          element={<Sales />}
-        />
-
-        <Route
-          path="sales-history"
-          element={<SalesHistory />}
-        />
-
-        {/* Receipt */}
-
-        <Route
-          path="receipt/:receiptNumber"
-          element={<Receipt />}
-        />
-
-        {/* Business */}
-
-        <Route
-          path="orders"
-          element={<Orders />}
-        />
-
-        <Route
-          path="suppliers"
-          element={<Suppliers />}
-        />
-
-        {/* Activity */}
-
-        <Route
-          path="activity"
-          element={<Activity />}
-        />
-
-        {/* Business Health / Analytics */}
-
-        <Route
-          path="analytics"
-          element={<Analytics />}
-        />
-
-      </Route>
-
-    </Routes>
+          {/* Business Health / Analytics */}
+          <Route path="analytics" element={<Analytics />} />
+        </Route>
+      </Routes>
+    </AuthGate>
   );
 }
 

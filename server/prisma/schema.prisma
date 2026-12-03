@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "windows"]
 }
 
@@ -16,12 +16,16 @@ enum StockStatus {
 
 model Product {
   id          Int         @id @default(autoincrement())
-  name        String      @unique
+  name        String
   category    String
   stock       Int
   price       Float
   stockStatus StockStatus @default(ACTIVE)
   createdAt   DateTime    @default(now())
+  userId      Int?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }
 
 model ActivityLog {
@@ -30,6 +34,10 @@ model ActivityLog {
   productName String
   details     String?
   createdAt   DateTime @default(now())
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Sale {
@@ -41,10 +49,31 @@ model Sale {
   paymentMethod String
   receiptNumber String
   createdAt     DateTime @default(now())
+  userId        Int?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model AdminSetting {
-  key       String   @id
+  id        Int      @id @default(autoincrement())
+  key       String
   value     String
   updatedAt DateTime @updatedAt
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  products      Product[]
+  sales         Sale[]
+  activityLogs  ActivityLog[]
+  adminSettings AdminSetting[]
 }

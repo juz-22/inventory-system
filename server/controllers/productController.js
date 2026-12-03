@@ -23,6 +23,9 @@ export const getProducts = async (
   try {
     const products =
       await prisma.product.findMany({
+        where: {
+          userId: req.user.id,
+        },
         orderBy: {
           createdAt: "desc",
         },
@@ -87,6 +90,7 @@ export const createProduct = async (
           category,
           stock: stockNum,
           price: priceNum,
+          userId: req.user.id,
           // Every manually entered product starts as opening stock
           stockStatus: STOCK_STATUS.OPENING,
         },
@@ -97,11 +101,17 @@ export const createProduct = async (
         action: "Added Product",
         productName: name,
         details: `Opening stock: ${stock}`,
+        userId: req.user.id,
       },
     });
 
     res.status(201).json(product);
   } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        error: "A product with this name already exists in your inventory.",
+      });
+    }
     res.status(500).json({
       error: error.message,
     });
@@ -153,7 +163,10 @@ export const importProducts = async (
       .on("end", async () => {
         try {
           await prisma.product.createMany({
-            data: products,
+            data: products.map((product) => ({
+              ...product,
+              userId: req.user.id,
+            })),
             skipDuplicates: true,
           });
 
@@ -162,6 +175,7 @@ export const importProducts = async (
               action: "Imported Products",
               productName: `${products.length} Products`,
               details: `${products.length} product(s) imported from CSV`,
+              userId: req.user.id,
             },
           });
 
@@ -220,6 +234,7 @@ export const updateProduct = async (
       await prisma.product.findUnique({
         where: {
           id: Number(id),
+          userId: req.user.id,
         },
       });
 
@@ -275,12 +290,18 @@ export const updateProduct = async (
         action: "Updated Product",
         productName: updatedProduct.name,
         details: "Product information updated",
+        userId: req.user.id,
       },
     });
 
     res.json(updatedProduct);
 
   } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        error: "A product with this name already exists in your inventory.",
+      });
+    }
 
     res.status(500).json({
       error: error.message,
@@ -328,6 +349,7 @@ export const updateProductStock = async (
       await prisma.product.findUnique({
         where: {
           id: Number(id),
+          userId: req.user.id,
         },
       });
 
@@ -352,6 +374,7 @@ export const updateProductStock = async (
         action: "Adjusted Stock",
         productName: updatedProduct.name,
         details: `Stock manually changed to ${updatedProduct.stock}`,
+        userId: req.user.id,
       },
     });
 
@@ -400,6 +423,7 @@ export const receiveStock = async (req, res) => {
     const product = await prisma.product.findUnique({
       where: {
         id: Number(id),
+        userId: req.user.id,
       },
     });
 
@@ -434,6 +458,7 @@ export const receiveStock = async (req, res) => {
             action: "First Verified Restock",
             productName: product.name,
             details: `${quantityNum} unit(s) received. Product is now ACTIVE.`,
+            userId: req.user.id,
           },
         });
 
@@ -453,6 +478,7 @@ export const receiveStock = async (req, res) => {
             action: "Stock Received",
             productName: product.name,
             details: `${quantityNum} unit(s) received.`,
+            userId: req.user.id,
           },
         });
 
@@ -487,6 +513,7 @@ export const deleteProduct = async (
       await prisma.product.findUnique({
         where: {
           id: Number(id),
+          userId: req.user.id,
         },
       });
 
@@ -508,6 +535,7 @@ export const deleteProduct = async (
         action: "Deleted Product",
         productName: product.name,
         details: "Product removed from inventory",
+        userId: req.user.id,
       },
     });
 
@@ -536,6 +564,7 @@ export const checkProductStock = async (req, res) => {
     const product = await prisma.product.findUnique({
       where: {
         id: Number(id),
+        userId: req.user.id,
       },
       select: {
         id: true,

@@ -1,7 +1,4 @@
-import axios from "axios";
-
-const API =
-  `${import.meta.env.VITE_API_URL}/import`;
+import { apiRequest } from "./api/apiClient";
 
 export const importProducts = async (
   file
@@ -13,17 +10,8 @@ export const importProducts = async (
     file
   );
 
-  const response =
-    await axios.post(
-      `${API}/products`,
-      formData,
-      {
-        headers: {
-          "Content-Type":
-            "multipart/form-data",
-        },
-      }
-    );
-
-  return response.data;
+  return apiRequest("/import/products", {
+    method: "POST",
+    body: formData,
+  });
 };

@@ -3,11 +3,16 @@ import bcrypt from "bcryptjs";
 
 const ADMIN_PASSWORD_KEY = "admin_password_hash";
 
-async function verifyAdminPassword(password) {
+async function verifyAdminPassword(password, userId) {
   if (!password) return false;
 
   const setting = await prisma.adminSetting.findUnique({
-    where: { key: ADMIN_PASSWORD_KEY },
+    where: {
+      userId_key: {
+        userId,
+        key: ADMIN_PASSWORD_KEY,
+      },
+    },
   });
 
   if (setting) {
@@ -17,13 +22,18 @@ async function verifyAdminPassword(password) {
   return password === process.env.SALES_ADMIN_PASSWORD;
 }
 
-async function saveAdminPassword(password) {
+async function saveAdminPassword(password, userId) {
   const hash = await bcrypt.hash(password, 12);
 
   await prisma.adminSetting.upsert({
-    where: { key: ADMIN_PASSWORD_KEY },
+    where: {
+      userId_key: {
+        userId,
+        key: ADMIN_PASSWORD_KEY,
+      },
+    },
     update: { value: hash },
-    create: { key: ADMIN_PASSWORD_KEY, value: hash },
+    create: { key: ADMIN_PASSWORD_KEY, value: hash, userId },
   });
 }
 
@@ -34,6 +44,9 @@ async function saveAdminPassword(password) {
 export const getSales = async (req, res) => {
   try {
     const sales = await prisma.sale.findMany({
+      where: {
+        userId: req.user.id,
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -58,6 +71,7 @@ export const getReceipt = async (req, res) => {
     const sales = await prisma.sale.findMany({
       where: {
         receiptNumber,
+        userId: req.user.id,
       },
       orderBy: {
         id: "asc",
@@ -119,7 +133,11 @@ export const createSale = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const saleCount = await tx.sale.count();
+      const saleCount = await tx.sale.count({
+        where: {
+          userId: req.user.id,
+        },
+      });
       const receiptNumber = `RCP-${String(
         saleCount + 1
       ).padStart(6, "0")}`;
@@ -127,11 +145,11 @@ export const createSale = async (req, res) => {
 
       for (const item of saleItems) {
         const product = item.productId
-          ? await tx.product.findUnique({
-              where: { id: Number(item.productId) },
+          ? await tx.product.findFirst({
+              where: { id: Number(item.productId), userId: req.user.id },
             })
           : await tx.product.findFirst({
-              where: { name: item.productName },
+              where: { name: item.productName, userId: req.user.id },
             });
 
         if (!product) {
@@ -154,6 +172,7 @@ export const createSale = async (req, res) => {
             unitPrice: product.price,
             totalAmount,
             paymentMethod,
+            userId: req.user.id,
           },
         });
         createdSales.push(sale);
@@ -168,6 +187,7 @@ export const createSale = async (req, res) => {
             action: "Sale Completed",
             productName: product.name,
             details: `${itemQuantity} unit(s) sold`,
+            userId: req.user.id,
           },
         });
 
@@ -186,6 +206,7 @@ export const createSale = async (req, res) => {
               productName: product.name,
               details:
                 "Opening stock sold out. Waiting for first verified restock.",
+              userId: req.user.id,
             },
           });
         }
@@ -219,7 +240,7 @@ export const clearSalesHistory = async (req, res) => {
   try {
     const { password, year } = req.body;
 
-    if (!(await verifyAdminPassword(password))) {
+    if (!(await verifyAdminPassword(password, req.user.id))) {
       return res.status(401).json({
         message: "Invalid administrator password.",
       });
@@ -235,6 +256,7 @@ export const clearSalesHistory = async (req, res) => {
 
     const deleted = await prisma.sale.deleteMany({
       where: {
+        userId: req.user.id,
         createdAt: {
           gte: new Date(Date.UTC(selectedYear, 0, 1)),
           lt: new Date(Date.UTC(selectedYear + 1, 0, 1)),
@@ -256,7 +278,7 @@ export const clearSalesHistory = async (req, res) => {
 
 export const authenticateAdmin = async (req, res) => {
   try {
-    if (!(await verifyAdminPassword(req.body.password))) {
+    if (!(await verifyAdminPassword(req.body.password, req.user.id))) {
       return res.status(401).json({
         message: "Invalid administrator password.",
       });
@@ -272,7 +294,7 @@ export const changeAdminPassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    if (!(await verifyAdminPassword(currentPassword))) {
+    if (!(await verifyAdminPassword(currentPassword, req.user.id))) {
       return res.status(401).json({
         message: "Current administrator password is incorrect.",
       });
@@ -284,7 +306,7 @@ export const changeAdminPassword = async (req, res) => {
       });
     }
 
-    await saveAdminPassword(newPassword);
+    await saveAdminPassword(newPassword, req.user.id);
 
     res.json({ success: true, message: "Administrator password changed." });
   } catch (error) {

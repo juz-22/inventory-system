@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import WelcomeBanner from "../components/dashboard/WelcomeBanner";
@@ -13,6 +13,7 @@ import OfflineStatus from "../components/dashboard/OfflineStatus";
 import VoiceAssistant from "../components/dashboard/VoiceAssistant";
 
 import SalesChart from "../components/SalesChart";
+import { apiRequest } from "../services/api/apiClient";
 
 function Dashboard() {
 
@@ -22,32 +23,19 @@ function Dashboard() {
   const [loading, setLoading] =
     useState(true);
 
-  useEffect(() => {
-    fetchDashboard();
+  const fetchDashboard = useCallback(async () => {
+    try {
+      setDashboardData(await apiRequest("/dashboard"));
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const fetchDashboard = async () => {
-    try {
-
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/dashboard`
-      );
-
-      const data =
-        await response.json();
-
-      setDashboardData(data);
-
-    } catch (error) {
-
-      console.error(error);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-  };
+  useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
 
   if (loading) {
     return (

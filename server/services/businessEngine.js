@@ -5,17 +5,17 @@ class BusinessEngine {
   // Dashboard
   // ----------------------------
 
-  async getDashboard() {
-    return await getDashboardData();
+  async getDashboard(userId) {
+    return await getDashboardData(userId);
   }
 
   // ----------------------------
   // Business Health
   // ----------------------------
 
-  async getBusinessHealth() {
+  async getBusinessHealth(userId) {
     const dashboard =
-      await getDashboardData();
+      await getDashboardData(userId);
 
     return {
       score: dashboard.businessHealth,
@@ -31,9 +31,9 @@ class BusinessEngine {
   // Inventory Summary
   // ----------------------------
 
-  async getInventorySummary() {
+  async getInventorySummary(userId) {
     const dashboard =
-      await getDashboardData();
+      await getDashboardData(userId);
 
     return {
       totalProducts:
@@ -51,9 +51,9 @@ class BusinessEngine {
   // Sales Summary
   // ----------------------------
 
-  async getSalesSummary() {
+  async getSalesSummary(userId) {
     const dashboard =
-      await getDashboardData();
+      await getDashboardData(userId);
 
     return {
       todaySales:

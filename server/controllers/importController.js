@@ -68,6 +68,7 @@ export const importProducts = async (req, res) => {
       const existing =
         await prisma.product.findFirst({
           where: {
+            userId: req.user.id,
             name: {
               equals: name,
               mode: "insensitive",
@@ -103,6 +104,7 @@ export const importProducts = async (req, res) => {
             action: "Updated Product",
             productName: name,
             details: "Updated through CSV import",
+            userId: req.user.id,
           },
         });
 
@@ -123,6 +125,7 @@ export const importProducts = async (req, res) => {
             stock,
             price,
             stockStatus: "OPENING_STOCK",
+            userId: req.user.id,
           },
         });
 
@@ -131,6 +134,7 @@ export const importProducts = async (req, res) => {
           action: "Imported Product",
           productName: created.name,
           details: "Created through CSV import",
+          userId: req.user.id,
         },
       });
 

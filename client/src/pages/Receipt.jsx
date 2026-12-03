@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCurrency } from "../context/CurrencyContext";
+import { apiRequest } from "../services/api/apiClient";
 
 function Receipt() {
   const { receiptNumber } = useParams();
@@ -10,29 +11,19 @@ function Receipt() {
   const [loading, setLoading] = useState(true);
   const { formatCurrency } = useCurrency();
 
-  useEffect(() => {
-    fetchReceipt();
-  }, [receiptNumber]);
-
-  const fetchReceipt = async () => {
+  const fetchReceipt = useCallback(async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/sales/receipt/${receiptNumber}`
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Receipt not found.");
-      }
-
-      setSale(data);
+      setSale(await apiRequest(`/sales/receipt/${receiptNumber}`));
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [receiptNumber]);
+
+  useEffect(() => {
+    fetchReceipt();
+  }, [fetchReceipt]);
 
   if (loading) {
     return (
