@@ -21,6 +21,7 @@ function DashboardStats({ dashboardData }) {
   const { formatCurrency } = useCurrency();
   const { score, level } = useBusinessHealth();
   const healthTheme = BUSINESS_HEALTH_THEMES[level];
+  const healthScore = score ?? dashboardData?.businessHealth;
 
   const stats = [
     {
@@ -94,17 +95,15 @@ function DashboardStats({ dashboardData }) {
 
     {
       title: "Business Health",
-      value: `${score ?? dashboardData?.businessHealth ?? 100}%`,
+      value: healthScore == null ? "—" : `${healthScore}%`,
       icon: <FaHeartPulse size={28} />,
       color: `${healthTheme.iconBackground} ${healthTheme.text}`,
       hover: healthTheme.hover,
-      action: "Business Coach",
+      action: "View Coach",
       onClick: () =>
-        document
-          .querySelector("#business-health")
-          ?.scrollIntoView({
-            behavior: "smooth",
-          }),
+        document.querySelector("#business-coach")?.scrollIntoView({
+          behavior: "smooth",
+        }),
     },
   ];
 

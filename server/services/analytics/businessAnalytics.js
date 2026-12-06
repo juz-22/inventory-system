@@ -1,4 +1,5 @@
 import prisma from "../../prisma/prismaClient.js";
+import { calculateBusinessHealth } from "./businessHealth.js";
 
 export async function getBusinessAnalytics(userId) {
   const [products, sales, activity] = await Promise.all([
@@ -8,7 +9,7 @@ export async function getBusinessAnalytics(userId) {
   ]);
 
   const totalRevenue = sales.reduce(
-    (sum, sale) => sum + sale.totalAmount,
+    (sum, sale) => sum + Number(sale.totalAmount || 0),
     0
   );
 
@@ -18,17 +19,11 @@ export async function getBusinessAnalytics(userId) {
 
   const inventoryValue = products.reduce(
     (sum, product) =>
-      sum + product.price * product.stock,
+      sum + Number(product.price || 0) * Number(product.stock || 0),
     0
   );
 
-  const lowStockProducts = products.filter(
-    (product) => product.stock <= 5
-  );
-
-  const outOfStockProducts = products.filter(
-    (product) => product.stock === 0
-  );
+  const health = calculateBusinessHealth(products, sales);
 
   const averageSale =
     totalSales > 0
@@ -36,39 +31,6 @@ export async function getBusinessAnalytics(userId) {
       : 0;
 
   const activityCount = activity.length;
-
-  //----------------------------------------------------
-  // Business Health Score
-  //----------------------------------------------------
-
-  let businessHealth = 100;
-
-  businessHealth -= lowStockProducts.length * 5;
-  businessHealth -= outOfStockProducts.length * 10;
-
-  if (businessHealth < 50) {
-    businessHealth = 50;
-  }
-
-  //----------------------------------------------------
-  // AI Summary
-  //----------------------------------------------------
-
-  let summary = "";
-
-  if (totalProducts === 0) {
-    summary =
-      "Your inventory is currently empty. Start by adding products.";
-  } else if (outOfStockProducts.length > 0) {
-    summary =
-      `Your business is operating with ${outOfStockProducts.length} out-of-stock product(s). Immediate restocking is recommended.`;
-  } else if (lowStockProducts.length > 0) {
-    summary =
-      `Business is healthy overall, but ${lowStockProducts.length} product(s) are running low on stock.`;
-  } else {
-    summary =
-      "Business is operating normally. Inventory levels look healthy.";
-  }
 
   //----------------------------------------------------
   // Return Analytics
@@ -88,13 +50,21 @@ export async function getBusinessAnalytics(userId) {
 
     activityCount,
 
-    lowStockProducts,
+    lowStockProducts: health.lowStockProducts,
 
-    outOfStockProducts,
+    outOfStockProducts: health.outOfStockProducts,
 
-    businessHealth,
+    stockAlertProducts: health.stockAlertProducts,
 
-    summary,
+    businessHealth: health.businessHealth,
+
+    summary: health.summary,
+
+    salesTrend: health.salesTrend,
+
+    healthBreakdown: health.healthBreakdown,
+
+    coachInsights: health.coachInsights,
 
     generatedAt: new Date(),
 

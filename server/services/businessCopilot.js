@@ -5,12 +5,6 @@ export async function businessCopilot(command, userId) {
     .trim()
     .toLowerCase();
 
-  // Future:
-  // - AI Intent Detection
-  // - Context Memory
-  // - Voice Commands
-  // - LLM Integration
-
   const result = await dispatchCommand(cleanedCommand, userId);
 
   return {

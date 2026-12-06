@@ -1,4 +1,5 @@
 import prisma from "../prisma/prismaClient.js";
+import { calculateBusinessHealth } from "./analytics/businessHealth.js";
 
 // ==========================================
 // Business Health / Analytics
@@ -123,18 +124,7 @@ export async function getAnalyticsData(userId) {
   const totalProducts =
     products.length;
 
-  const lowStockProducts =
-    products.filter(
-      (product) =>
-        Number(product.stock || 0) > 0 &&
-        Number(product.stock || 0) <= 10
-    );
-
-  const outOfStockProducts =
-    products.filter(
-      (product) =>
-        Number(product.stock || 0) === 0
-    );
+  const health = calculateBusinessHealth(products, sales, now);
 
   const inventoryValue =
     products.reduce(
@@ -272,41 +262,6 @@ export async function getAnalyticsData(userId) {
   }
 
   // ==========================================
-  // Business Health Score
-  // ==========================================
-
-  let businessHealth = 100;
-
-  if (outOfStockProducts.length > 0) {
-    businessHealth -=
-      Math.min(
-        outOfStockProducts.length * 3,
-        20
-      );
-  }
-
-  if (lowStockProducts.length > 0) {
-    businessHealth -=
-      Math.min(
-        lowStockProducts.length * 2,
-        15
-      );
-  }
-
-  if (todaySales.length === 0) {
-    businessHealth -= 10;
-  }
-
-  businessHealth =
-    Math.max(
-      0,
-      Math.min(
-        100,
-        businessHealth
-      )
-    );
-
-  // ==========================================
   // Return Analytics
   // ==========================================
 
@@ -335,12 +290,8 @@ export async function getAnalyticsData(userId) {
     inventory: {
       totalProducts,
       inventoryValue,
-
-      lowStock:
-        lowStockProducts.length,
-
-      outOfStock:
-        outOfStockProducts.length,
+      lowStock: health.lowStockProducts.length,
+      outOfStock: health.outOfStockProducts.length,
     },
 
     bestSellingProducts,
@@ -349,6 +300,10 @@ export async function getAnalyticsData(userId) {
 
     dailyRevenue,
 
-    businessHealth,
+    businessHealth: health.businessHealth,
+    summary: health.summary,
+    salesTrend: health.salesTrend,
+    healthBreakdown: health.healthBreakdown,
+    coachInsights: health.coachInsights,
   };
 }

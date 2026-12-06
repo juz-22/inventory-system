@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 import {
   executeCommand,
@@ -24,12 +25,58 @@ const initialMessages = [
   {
     sender: "ai",
     title: "Business Copilot",
-    text: "Welcome! I'm your AI Business Copilot. Type or speak a command to manage your business.",
+    text: "I can look up your sales and inventory or open an app section. Try “how much did I earn today?” or “what's the stock of Soap?”",
     type: "info",
     data: null,
     createdAt: new Date(),
   },
 ];
+
+const suggestions = [
+  "today sales",
+  "how much did i earn today",
+  "what needs restocking",
+  "how is my business doing",
+  "inventory value",
+  "how many products do i have",
+  "show recent sales",
+  "open analytics",
+];
+
+const navigationCommands = {
+  dashboard: "/",
+  home: "/",
+  products: "/products",
+  inventory: "/products",
+  "add product": "/products",
+  "import products": "/import-products",
+  "import inventory": "/import-products",
+  sales: "/sales",
+  sale: "/sales",
+  "new sale": "/sales",
+  activity: "/activity",
+  logs: "/activity",
+  history: "/sales-history",
+  "sales history": "/sales-history",
+  receipt: "/sales-history",
+  receipts: "/sales-history",
+  orders: "/orders",
+  suppliers: "/suppliers",
+  analytics: "/analytics",
+  reports: "/analytics",
+};
+
+function getNavigationRoute(command) {
+  const normalized = command
+    .toLowerCase()
+    .trim()
+    .replace(/[?.!]+$/g, "")
+    .replace(/^(?:please\s+)?(?:open|go to|navigate to|take me to|show|view)\s+/, "")
+    .replace(/^my\s+/, "")
+    .replace(/\s+(?:page|section)$/, "");
+
+  return navigationCommands[normalized];
+}
 
 // ----------------------------------
 // Hook
@@ -37,6 +84,8 @@ const initialMessages = [
 
 export default function useBusinessCopilot() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const accountKey = user?.id || user?.email;
 
   // ----------------------------
   // State
@@ -45,7 +94,7 @@ export default function useBusinessCopilot() {
   const [messages, setMessages] =
     useState(() => {
       return (
-        loadConversation() ||
+        loadConversation(accountKey) ||
         initialMessages
       );
     });
@@ -55,36 +104,6 @@ export default function useBusinessCopilot() {
 
   const [command, setCommand] =
     useState("");
-
-  // ----------------------------
-  // Navigation Commands
-  // ----------------------------
-
-  const navigationCommands = {
-    dashboard: "/",
-    home: "/",
-
-    products: "/products",
-    inventory: "/products",
-    "add product": "/products",
-
-    sales: "/sales",
-    sale: "/sales",
-    "new sale": "/sales",
-
-    activity: "/activity",
-    logs: "/activity",
-
-    history: "/sales-history",
-    "sales history":
-      "/sales-history",
-
-    receipt:
-      "/sales-history",
-
-    receipts:
-      "/sales-history",
-  };
 
   // ----------------------------
   // Add Message
@@ -113,14 +132,12 @@ export default function useBusinessCopilot() {
             },
           ];
 
-          saveConversation(
-            updated
-          );
+          saveConversation(updated, accountKey);
 
           return updated;
         });
       },
-      []
+      [accountKey]
     );
 
   // ----------------------------
@@ -153,8 +170,8 @@ export default function useBusinessCopilot() {
 
   const clearConversation = useCallback(() => {
     setMessages(initialMessages);
-    saveConversation(initialMessages);
-  }, []);
+    saveConversation(initialMessages, accountKey);
+  }, [accountKey]);
 
   // ----------------------------
   // Execute Navigation
@@ -163,8 +180,7 @@ export default function useBusinessCopilot() {
   const executeNavigation =
     useCallback(
       (cmd) => {
-        const route =
-          navigationCommands[cmd];
+        const route = getNavigationRoute(cmd);
 
         if (!route) return false;
 
@@ -348,17 +364,6 @@ export default function useBusinessCopilot() {
   // Smart Suggestions
   // ----------------------------
 
-  const suggestions = [
-    "today sales",
-    "today revenue",
-    "low stock",
-    "business health",
-    "inventory value",
-    "products",
-    "sales history",
-    "dashboard",
-  ];
-
   const getSuggestions =
     useCallback(
       (text) => {
@@ -391,13 +396,11 @@ export default function useBusinessCopilot() {
             prev.length - 1
           );
 
-        saveConversation(
-          updated
-        );
+        saveConversation(updated, accountKey);
 
         return updated;
       });
-    }, []);
+    }, [accountKey]);
 
   const exportConversation =
     useCallback(() => {

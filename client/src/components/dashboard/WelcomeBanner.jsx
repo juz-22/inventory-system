@@ -1,7 +1,12 @@
-import { FaArrowTrendUp } from "react-icons/fa6";
+import { FaHeartPulse } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCurrency } from "../../context/CurrencyContext";
+import { useBusinessHealth } from "../../context/businessHealthContext";
+import {
+  BUSINESS_HEALTH_THEMES,
+  getBusinessHealthLevel,
+} from "../../utils/businessHealthTheme";
 
 function WelcomeBanner({
   dashboardData,
@@ -9,7 +14,12 @@ function WelcomeBanner({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { formatCurrency } = useCurrency();
+  const { summary } = useBusinessHealth();
   const displayName = user?.name?.trim() || user?.email || "there";
+  const healthLevel = getBusinessHealthLevel(
+    dashboardData?.businessHealth ?? null
+  );
+  const healthTheme = BUSINESS_HEALTH_THEMES[healthLevel];
   const hour = new Date().getHours();
 
   let greeting = "Good Evening";
@@ -83,24 +93,19 @@ function WelcomeBanner({
 
           <div className="flex items-center gap-3 mb-3">
 
-            <FaArrowTrendUp
-              className="text-green-300"
-              size={22}
-            />
+            <FaHeartPulse className={healthTheme.text} size={22} />
 
             <h3 className="font-bold text-xl">
-              Today's Goal
+              Business Snapshot
             </h3>
 
           </div>
 
           <p className="text-cyan-100 leading-7">
 
-            {(dashboardData?.businessHealth ?? 100) >= 80
-
-              ? "Your business is performing well today. Focus on increasing sales and maintaining healthy inventory."
-
-              : "Several products need attention. Restock low inventory and monitor today's sales closely."}
+            {summary ||
+              dashboardData?.businessHealthSummary ||
+              "Add products and record sales to get personalized business insights."}
 
           </p>
 

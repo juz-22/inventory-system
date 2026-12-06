@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import WelcomeBanner from "../components/dashboard/WelcomeBanner";
 import DashboardStats from "../components/dashboard/DashboardStats";
+import BusinessCoach from "../components/dashboard/BusinessCoach";
 import QuickActions from "../components/dashboard/QuickActions";
 import CommandCenter from "../components/dashboard/CommandCenter";
 import BusinessHealth from "../components/dashboard/BusinessHealth";
@@ -50,7 +51,7 @@ function Dashboard() {
 
       <DashboardHeader />
 
-      <WelcomeBanner />
+      <WelcomeBanner dashboardData={dashboardData} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -58,41 +59,7 @@ function Dashboard() {
           dashboardData={dashboardData}
         />
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-
-          <h2 className="text-2xl font-bold">
-
-            AI Business Coach
-
-          </h2>
-
-          <p className="text-slate-400 mt-4">
-
-            🤖 Good morning! Your business is running smoothly today.
-
-          </p>
-
-          <ul className="mt-5 space-y-3 text-slate-300">
-
-            <li>
-              • No critical stock issues detected.
-            </li>
-
-            <li>
-              • Sales are expected to increase this afternoon.
-            </li>
-
-            <li>
-              • Mobile Money payments are increasing.
-            </li>
-
-            <li>
-              • Keep an eye on Cooking Oil stock.
-            </li>
-
-          </ul>
-
-        </div>
+        <BusinessCoach fallbackInsights={dashboardData?.coachInsights} />
 
       </div>
 

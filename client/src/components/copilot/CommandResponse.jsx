@@ -19,6 +19,7 @@ function CommandResponse({ message }) {
 
   switch (message.type) {
     case "sales":
+    case "todaySales":
       return (
         <SalesCard
           data={message.data}
@@ -26,6 +27,7 @@ function CommandResponse({ message }) {
       );
 
     case "revenue":
+    case "todayRevenue":
       return (
         <RevenueCard
           data={message.data}
@@ -33,6 +35,7 @@ function CommandResponse({ message }) {
       );
 
     case "inventory":
+    case "inventoryValue":
       return (
         <InventoryCard
           data={message.data}
@@ -40,6 +43,7 @@ function CommandResponse({ message }) {
       );
 
     case "health":
+    case "businessHealth":
       return (
         <BusinessHealthCard
           data={message.data}
@@ -47,6 +51,7 @@ function CommandResponse({ message }) {
       );
 
     case "low-stock":
+    case "lowStock":
       return (
         <LowStockCard
           data={message.data}

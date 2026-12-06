@@ -4,7 +4,13 @@ import { getBusinessHealthLevel } from "../utils/businessHealthTheme";
 import { BusinessHealthContext } from "./businessHealthContext";
 
 export default function BusinessHealthProvider({ children }) {
-  const [score, setScore] = useState(null);
+  const [healthData, setHealthData] = useState({
+    score: null,
+    isLoaded: false,
+    summary: "",
+    coachInsights: [],
+  });
+  const { score, summary, coachInsights } = healthData;
   const level = getBusinessHealthLevel(score);
 
   useEffect(() => {
@@ -13,9 +19,20 @@ export default function BusinessHealthProvider({ children }) {
     const refresh = async () => {
       try {
         const analytics = await apiRequest("/analytics");
-        const nextScore = Number(analytics?.businessHealth);
-        if (active && Number.isFinite(nextScore)) {
-          setScore(Math.max(0, Math.min(100, nextScore)));
+        const rawScore = analytics?.businessHealth;
+        const nextScore = rawScore == null ? null : Number(rawScore);
+        if (active && (rawScore == null || Number.isFinite(nextScore))) {
+          setHealthData({
+            score:
+              nextScore === null
+                ? null
+                : Math.max(0, Math.min(100, nextScore)),
+            isLoaded: true,
+            summary: analytics.summary || "",
+            coachInsights: Array.isArray(analytics.coachInsights)
+              ? analytics.coachInsights
+              : [],
+          });
         }
       } catch (error) {
         console.error("Unable to update the business health theme.", error);
@@ -36,7 +53,9 @@ export default function BusinessHealthProvider({ children }) {
   }, []);
 
   return (
-    <BusinessHealthContext.Provider value={{ score, level }}>
+    <BusinessHealthContext.Provider
+      value={{ score, level, isLoaded: healthData.isLoaded, summary, coachInsights }}
+    >
       {children}
     </BusinessHealthContext.Provider>
   );

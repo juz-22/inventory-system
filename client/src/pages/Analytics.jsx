@@ -21,6 +21,8 @@ import {
 } from "../utils/businessHealthTheme";
 import { useCurrency } from "../context/CurrencyContext";
 
+const EMPTY_ARRAY = Object.freeze([]);
+
 function Analytics() {
   const { formatCurrency } = useCurrency();
   const [analytics, setAnalytics] =
@@ -93,15 +95,16 @@ function Analytics() {
     analytics?.bestSellingProducts || [];
 
   const revenueByCategory =
-    analytics?.revenueByCategory || [];
+    analytics?.revenueByCategory ?? EMPTY_ARRAY;
 
   const dailyRevenue =
     analytics?.dailyRevenue || [];
 
-  const businessHealth =
-    Number(
-      analytics?.businessHealth ?? 0
-    );
+  const businessHealth = analytics?.businessHealth == null
+    ? null
+    : Number(analytics.businessHealth);
+  const healthBreakdown = analytics?.healthBreakdown ?? {};
+  const salesTrend = analytics?.salesTrend ?? {};
 
   const healthLevel = getBusinessHealthLevel(businessHealth);
   const healthTheme = BUSINESS_HEALTH_THEMES[healthLevel];
@@ -266,7 +269,7 @@ function Analytics() {
                     healthTheme.text
                   }`}
                 >
-                  {businessHealth}%
+                  {businessHealth === null ? "—" : `${businessHealth}%`}
                 </h2>
 
                 <p className="text-slate-400 mt-1">
@@ -287,8 +290,10 @@ function Analytics() {
 
               {healthLevel === "healthy" ? (
                 <FaArrowTrendUp className={healthTheme.text} />
-              ) : (
+              ) : healthLevel === "critical" ? (
                 <FaArrowTrendDown className={healthTheme.text} />
+              ) : (
+                <FaHeartPulse className={healthTheme.text} />
               )}
 
               <h2 className="text-2xl font-bold">
@@ -298,10 +303,43 @@ function Analytics() {
             </div>
 
             <p className="text-slate-400 mb-6">
-              Your score combines current sales activity
-              and inventory health to give you a quick
-              overview of the business.
+              The score combines inventory condition with
+              revenue from the latest 7 days compared with
+              the previous 7 days. Until a previous sales
+              baseline exists, it uses inventory condition only.
             </p>
+
+            <div className="mb-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl bg-slate-800 p-4">
+                <p className="text-sm text-slate-400">
+                  Inventory score ({healthBreakdown.inventoryWeight ?? 100}%)
+                </p>
+                <p className="mt-1 text-xl font-bold">
+                  {healthBreakdown.inventoryAvailable === false
+                    ? "Not scored yet"
+                    : healthBreakdown.inventoryScore ?? "—"}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Based on the share of out-of-stock and low-stock products.
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-800 p-4">
+                <p className="text-sm text-slate-400">
+                  Sales trend ({healthBreakdown.salesTrendWeight ?? 0}%)
+                </p>
+                <p className="mt-1 text-xl font-bold">
+                  {healthBreakdown.salesTrendScore == null
+                    ? "Building baseline"
+                    : healthBreakdown.salesTrendScore}
+                </p>
+                {salesTrend.comparisonAvailable && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    {formatMoney(salesTrend.currentRevenue)} this week vs.{" "}
+                    {formatMoney(salesTrend.previousRevenue)} last week.
+                  </p>
+                )}
+              </div>
+            </div>
 
             <div>
 
@@ -312,7 +350,7 @@ function Analytics() {
                 </span>
 
                 <span className="font-semibold">
-                  {businessHealth}%
+                  {businessHealth === null ? "—" : `${businessHealth}%`}
                 </span>
 
               </div>
@@ -321,7 +359,7 @@ function Analytics() {
 
                 <div
                   style={{
-                    width: `${businessHealth}%`,
+                    width: `${businessHealth ?? 0}%`,
                   }}
                   className={`h-full transition-all duration-700 ${
                     healthTheme.fill

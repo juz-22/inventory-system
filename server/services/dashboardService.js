@@ -1,99 +1,58 @@
 import prisma from "../prisma/prismaClient.js";
+import {
+  calculateBusinessHealth,
+  getBusinessHealthWindow,
+} from "./analytics/businessHealth.js";
 
 export async function getDashboardData(userId) {
-  // ----------------------------
-  // Products
-  // ----------------------------
+  const now = new Date();
+  const { previousStart } = getBusinessHealthWindow(now);
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
 
-  const totalProducts = await prisma.product.count({
-    where: { userId },
-  });
-
-  const lowStock = await prisma.product.count({
-    where: {
-      userId,
-      stock: {
-        lte: 5,
-      },
-    },
-  });
-
-  // ----------------------------
-  // Today's Sales
-  // ----------------------------
-
-  const today = new Date();
-
-  today.setHours(0, 0, 0, 0);
-
-  const salesToday = await prisma.sale.findMany({
-    where: {
-      userId,
-      createdAt: {
-        gte: today,
-      },
-    },
-  });
-
-  const todaySales = salesToday.length;
-
-  const todayRevenue = salesToday.reduce(
-    (total, sale) => total + sale.totalAmount,
-    0
-  );
-
-  // ----------------------------
-  // Inventory Value
-  // ----------------------------
-
-  const inventory = await prisma.product.findMany({
-    where: { userId },
-  });
-
-  const inventoryValue = inventory.reduce(
-    (total, product) =>
-      total + product.price * product.stock,
-    0
-  );
-
-  // ----------------------------
-  // Recent Activity
-  // ----------------------------
-
-  const recentActivity =
-    await prisma.activityLog.findMany({
+  const [inventory, recentSales, recentActivity] = await Promise.all([
+    prisma.product.findMany({
       where: { userId },
-      orderBy: {
-        createdAt: "desc",
+    }),
+    prisma.sale.findMany({
+      where: {
+        userId,
+        createdAt: { gte: previousStart },
       },
+    }),
+    prisma.activityLog.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
       take: 5,
-    });
+    }),
+  ]);
 
-  // ----------------------------
-  // Business Health
-  // ----------------------------
-
-  let businessHealth = 100;
-
-  if (lowStock > 0) {
-    businessHealth -= lowStock * 5;
-  }
-
-  if (todaySales === 0) {
-    businessHealth -= 10;
-  }
-
-  if (businessHealth < 50) {
-    businessHealth = 50;
-  }
+  const salesToday = recentSales.filter(
+    (sale) => new Date(sale.createdAt) >= startOfToday
+  );
+  const health = calculateBusinessHealth(inventory, recentSales, now);
 
   return {
-    totalProducts,
-    lowStock,
-    todaySales,
-    todayRevenue,
-    inventoryValue,
-    businessHealth,
+    totalProducts: inventory.length,
+    lowStock: health.stockAlertProducts.length,
+    lowStockProducts: health.stockAlertProducts,
+    outOfStockProducts: health.outOfStockProducts,
+    todaySales: salesToday.length,
+    todayRevenue: salesToday.reduce(
+      (total, sale) => total + Number(sale.totalAmount || 0),
+      0
+    ),
+    inventoryValue: inventory.reduce(
+      (total, product) =>
+        total + Number(product.price || 0) * Number(product.stock || 0),
+      0
+    ),
+    businessHealth: health.businessHealth,
+    businessHealthSummary: health.summary,
+    summary: health.summary,
+    healthBreakdown: health.healthBreakdown,
+    salesTrend: health.salesTrend,
+    coachInsights: health.coachInsights,
     recentActivity,
   };
 }

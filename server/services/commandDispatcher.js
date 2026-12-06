@@ -1,33 +1,23 @@
 import prisma from "../prisma/prismaClient.js";
 
-import commandAliases from "./commandAliases.js";
+import { normalizeBusinessCommand } from "./commandAliases.js";
 
 import { getBusinessAnalytics } from "./analytics/businessAnalytics.js";
 
-// ======================================================
-// Normalize Command
-// ======================================================
+function getProductStockQuery(command) {
+  const matches = [
+    command.match(
+      /^(?:what(?:'s| is) (?:the )?stock (?:of|for)|show stock for)\s+(.+?)[?.!]*$/
+    ),
+    command.match(
+      /^how many (?:units? of )?(.+?)\s+(?:do i have|are left|left)[?.!]*$/
+    ),
+  ];
 
-function normalizeCommand(command) {
-  const cmd = command.toLowerCase().trim();
-
-  let normalizedCommand = cmd;
-
-  for (const [officialCommand, aliases] of Object.entries(commandAliases)) {
-    if (
-      aliases.some((alias) =>
-        cmd.includes(alias.toLowerCase())
-      )
-    ) {
-      normalizedCommand = officialCommand;
-      break;
-    }
-  }
-
-  return {
-    cmd,
-    normalizedCommand,
-  };
+  return matches
+    .find(Boolean)?.[1]
+    ?.replace(/[?.!]+$/g, "")
+    .trim();
 }
 
 // ======================================================
@@ -37,7 +27,7 @@ function normalizeCommand(command) {
 export async function dispatchCommand(command, userId) {
   try {
     const { cmd, normalizedCommand } =
-      normalizeCommand(command);
+      normalizeBusinessCommand(command);
 
     // ==========================================
     // TODAY SALES
@@ -59,6 +49,10 @@ export async function dispatchCommand(command, userId) {
           createdAt: "desc",
         },
       });
+      const revenue = sales.reduce(
+        (total, sale) => total + Number(sale.totalAmount || 0),
+        0
+      );
 
       return {
         type: "todaySales",
@@ -69,6 +63,8 @@ export async function dispatchCommand(command, userId) {
 
         data: {
           sales: sales.length,
+          revenue,
+          averageSale: sales.length > 0 ? revenue / sales.length : 0,
           receipts: sales,
         },
       };
@@ -93,7 +89,7 @@ export async function dispatchCommand(command, userId) {
       });
 
       const revenue = sales.reduce(
-        (sum, sale) => sum + sale.totalAmount,
+        (sum, sale) => sum + Number(sale.totalAmount || 0),
         0
       );
 
@@ -125,16 +121,17 @@ export async function dispatchCommand(command, userId) {
 
     if (normalizedCommand === "low stock") {
       const analytics = await getBusinessAnalytics(userId);
+      const products = analytics.stockAlertProducts;
 
       return {
         type: "lowStock",
 
         title: "Low Stock Products",
 
-        message: `${analytics.lowStockProducts.length} product(s) need restocking.`,
+        message: `${products.length} product(s) need restocking.`,
 
         data: {
-          products: analytics.lowStockProducts,
+          products,
         },
       };
     }
@@ -195,6 +192,11 @@ export async function dispatchCommand(command, userId) {
 
           activityCount:
             analytics.activityCount,
+
+          summary: analytics.summary,
+          salesTrend: analytics.salesTrend,
+          healthBreakdown: analytics.healthBreakdown,
+          coachInsights: analytics.coachInsights,
         },
       };
     }
@@ -224,10 +226,9 @@ export async function dispatchCommand(command, userId) {
     // PRODUCT SEARCH
     // ==========================================
 
-    if (cmd.startsWith("product ")) {
-      const search = command
-        .replace(/product/i, "")
-        .trim();
+    const productQuery = cmd.match(/^(?:product|item)\s+(.+)$/);
+    if (productQuery) {
+      const search = productQuery[1].replace(/[?.!]+$/g, "").trim();
 
       const product =
         await prisma.product.findFirst({
@@ -267,10 +268,9 @@ export async function dispatchCommand(command, userId) {
     // SEARCH PRODUCTS
     // ==========================================
 
-    if (cmd.startsWith("search ")) {
-      const keyword = command
-        .replace(/search/i, "")
-        .trim();
+    const searchQuery = cmd.match(/^(?:search|find)(?:\s+for)?\s+(.+)$/);
+    if (searchQuery) {
+      const keyword = searchQuery[1].replace(/[?.!]+$/g, "").trim();
 
       const products =
         await prisma.product.findMany({
@@ -343,6 +343,39 @@ export async function dispatchCommand(command, userId) {
     }
 
     // ==========================================
+    // NATURAL-LANGUAGE PRODUCT STOCK LOOKUP
+    // ==========================================
+
+    const stockQuery = getProductStockQuery(cmd);
+    if (stockQuery) {
+      const product = await prisma.product.findFirst({
+        where: {
+          userId,
+          name: {
+            contains: stockQuery,
+            mode: "insensitive",
+          },
+        },
+      });
+
+      if (!product) {
+        return {
+          type: "productNotFound",
+          title: "Product Search",
+          message: `No product matching "${stockQuery}" was found.`,
+          data: {},
+        };
+      }
+
+      return {
+        type: "product",
+        title: product.name,
+        message: `${product.name} currently has ${product.stock} unit(s) available.`,
+        data: product,
+      };
+    }
+
+    // ==========================================
     // RECENT SALES
     // ==========================================
 
@@ -393,14 +426,21 @@ export async function dispatchCommand(command, userId) {
           commands: [
             "today sales",
             "today revenue",
+            "how much did i earn today",
+            "how many sales did i make today",
             "business analytics",
             "business health",
+            "how is my business doing",
             "inventory value",
             "low stock",
+            "what needs restocking",
             "products",
+            "how many products do i have",
             "sales history",
             "product Coca Cola",
+            "what's the stock of Coca Cola",
             "search water",
+            "open analytics",
             "help",
           ],
         },

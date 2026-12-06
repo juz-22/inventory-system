@@ -1,9 +1,21 @@
-const STORAGE_KEY = "inventory_business_copilot";
+const STORAGE_PREFIX = "inventory_business_copilot";
 
-export function saveConversation(messages) {
+function getStorageKey(accountKey) {
+  if (!accountKey) {
+    console.error("A signed-in account is required to store Copilot history.");
+    return null;
+  }
+
+  return `${STORAGE_PREFIX}:${encodeURIComponent(accountKey)}`;
+}
+
+export function saveConversation(messages, accountKey) {
+  const storageKey = getStorageKey(accountKey);
+  if (!storageKey) return;
+
   try {
     localStorage.setItem(
-      STORAGE_KEY,
+      storageKey,
       JSON.stringify(messages)
     );
   } catch (error) {
@@ -11,9 +23,12 @@ export function saveConversation(messages) {
   }
 }
 
-export function loadConversation() {
+export function loadConversation(accountKey) {
+  const storageKey = getStorageKey(accountKey);
+  if (!storageKey) return null;
+
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(storageKey);
 
     return saved ? JSON.parse(saved) : null;
   } catch (error) {
@@ -22,9 +37,12 @@ export function loadConversation() {
   }
 }
 
-export function clearConversationStorage() {
+export function clearConversationStorage(accountKey) {
+  const storageKey = getStorageKey(accountKey);
+  if (!storageKey) return;
+
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKey);
   } catch (error) {
     console.error("Failed to clear conversation:", error);
   }

@@ -8,7 +8,7 @@ export const BUSINESS_HEALTH_THEMES = {
     fill: "bg-slate-500",
     iconBackground: "bg-slate-500/20",
     hover: "hover:border-slate-500",
-    label: "Loading health",
+    label: "Not enough data",
   },
   healthy: {
     gradient: "from-emerald-950 via-slate-900 to-slate-950",

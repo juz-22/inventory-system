@@ -49,13 +49,14 @@ function CommandCenter() {
 
   const quickCommands = [
     "dashboard",
-    "products",
+    "show my products",
     "today sales",
-    "today revenue",
+    "how much did i earn today",
     "inventory value",
-    "business health",
-    "low stock",
-    "sales history",
+    "how is my business doing",
+    "what needs restocking",
+    "show recent sales",
+    "open analytics",
   ];
 
   return (
@@ -88,7 +89,7 @@ function CommandCenter() {
             </h2>
 
             <p className="text-slate-400 text-sm">
-              Your AI Business Copilot
+              Your Business Copilot
             </p>
 
           </div>
@@ -99,10 +100,10 @@ function CommandCenter() {
 
         <div className="flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-full">
 
-          <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+        <div className="w-2 h-2 rounded-full bg-cyan-400" />
 
-          <span className="text-green-400 text-sm font-medium">
-            Online
+        <span className="text-cyan-400 text-sm font-medium">
+          Local commands
           </span>
 
         </div>
@@ -161,7 +162,7 @@ function CommandCenter() {
                 submitCommand();
               }
             }}
-            placeholder="Ask anything about your business..."
+            placeholder="Ask about your sales, inventory, or business health..."
             className="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-11 pr-4 outline-none focus:border-cyan-500 transition"
           />
 
@@ -262,7 +263,7 @@ function CommandCenter() {
           <div>
 
             <h3 className="font-bold text-cyan-400">
-              AI Business Copilot
+              Business Copilot
             </h3>
 
             <p className="text-xs text-slate-500">
@@ -360,7 +361,7 @@ function CommandCenter() {
           <div>
 
             <p className="text-sm text-slate-400">
-              InventorySys AI Business Copilot
+              InventorySys Business Copilot
             </p>
 
             <p className="text-xs text-slate-600 mt-1">
@@ -376,8 +377,8 @@ function CommandCenter() {
 
               <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
 
-              <span className="text-xs text-green-400">
-                Business Engine Connected
+              <span className="text-xs text-cyan-400">
+                Rule-based assistant; no external AI
               </span>
 
             </div>

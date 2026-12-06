@@ -21,7 +21,7 @@ function MainLayout() {
 function MainLayoutContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, signOut, online } = useAuth();
-  const { level, score } = useBusinessHealth();
+  const { level, score, isLoaded } = useBusinessHealth();
   const theme = BUSINESS_HEALTH_THEMES[level];
 
   return (
@@ -51,7 +51,9 @@ function MainLayoutContent() {
               role="status"
               aria-label={
                 score === null
-                  ? "Business health is loading"
+                  ? isLoaded
+                    ? "Business health is not scored yet"
+                    : "Business health is loading"
                   : `Business health ${score} percent: ${theme.label}`
               }
             />

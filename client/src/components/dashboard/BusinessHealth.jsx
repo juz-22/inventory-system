@@ -16,10 +16,11 @@ function BusinessHealth({
   dashboardData,
 }) {
   const navigate = useNavigate();
-  const { score: currentScore } = useBusinessHealth();
+  const { score: currentScore, summary: currentSummary } = useBusinessHealth();
 
   const score =
-    currentScore ?? dashboardData?.businessHealth ?? 100;
+    currentScore ?? dashboardData?.businessHealth ?? null;
+  const scoreText = score === null ? "—" : `${score}%`;
   const level = getBusinessHealthLevel(score);
   const theme = BUSINESS_HEALTH_THEMES[level];
 
@@ -46,7 +47,7 @@ function BusinessHealth({
             </h2>
 
             <p className="text-slate-400 text-sm mt-1">
-              AI business monitoring
+              Inventory and sales monitoring
             </p>
 
           </div>
@@ -70,7 +71,7 @@ function BusinessHealth({
             <h1
               className={`text-5xl font-bold ${theme.text}`}
             >
-              {score}%
+              {scoreText}
             </h1>
 
             <p className="text-slate-400 mt-2">
@@ -89,7 +90,7 @@ function BusinessHealth({
 
             <span>Business Score</span>
 
-            <span>{score}%</span>
+            <span>{scoreText}</span>
 
           </div>
 
@@ -97,7 +98,7 @@ function BusinessHealth({
 
             <div
               style={{
-                width: `${score}%`,
+                width: `${score ?? 0}%`,
               }}
               className={`h-full transition-all duration-700 ${theme.fill}`}
             />
@@ -112,13 +113,17 @@ function BusinessHealth({
 
           {level === "healthy" ? (
             <FaArrowTrendUp />
-          ) : (
+          ) : level === "critical" ? (
             <FaArrowTrendDown />
+          ) : (
+            <FaHeartPulse />
           )}
 
           <span>
 
-            {dashboardData?.summary ??
+            {currentSummary ||
+              dashboardData?.businessHealthSummary ||
+              dashboardData?.summary ||
               "Business is operating normally."}
 
           </span>

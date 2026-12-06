@@ -63,7 +63,9 @@ export function buildResponse(type, data = {}) {
         title: "Business Health",
         message:
           data.summary ||
-          `Business health score is ${data.score ?? 100}%.`,
+          (data.score == null
+            ? "Not enough data to calculate a business health score."
+            : `Business health score is ${data.score}%.`),
       };
 
     // ------------------------------------------
