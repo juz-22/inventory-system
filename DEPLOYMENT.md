@@ -34,9 +34,9 @@ The Import Products page parses CSV files in the browser and sends the rows as J
 `POST /api/inventory/upload`. The CSV must contain `name`, `category`, `price`, and
 either `stock` or `quantity` columns. `quantity` is mapped to the database's `stock`
 field. Product names are unique within each account, so duplicate names in that account are
-skipped; the response `count` is the number of newly inserted products. Existing
-unowned inventory is assigned to the first existing account during migration, or to
-the first account created after migration.
+skipped; the response `count` is the number of newly inserted products. New accounts
+start with an empty inventory. Legacy records without an account owner remain unassigned
+and are not shown to new accounts.
 
 Configure these production variables:
 

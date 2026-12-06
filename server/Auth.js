@@ -41,25 +41,8 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ error: "Password needs at least 8 characters, with a letter and a number." });
 
     const hash = await bcrypt.hash(password, 12);
-    const user = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`
-        WITH acquired_lock AS MATERIALIZED (
-          SELECT pg_advisory_xact_lock(192837465)
-        )
-        SELECT 1 AS locked FROM acquired_lock
-      `;
-      const created = await tx.user.create({
-        data: { name, email, passwordHash: hash },
-      });
-
-      if (await tx.user.count() === 1) {
-        await tx.product.updateMany({ where: { userId: null }, data: { userId: created.id } });
-        await tx.sale.updateMany({ where: { userId: null }, data: { userId: created.id } });
-        await tx.activityLog.updateMany({ where: { userId: null }, data: { userId: created.id } });
-        await tx.adminSetting.updateMany({ where: { userId: null }, data: { userId: created.id } });
-      }
-
-      return created;
+    const user = await prisma.user.create({
+      data: { name, email, passwordHash: hash },
     });
 
     res.status(201).json({ token: sign(user), user: publicUser(user) });
