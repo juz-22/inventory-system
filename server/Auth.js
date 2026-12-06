@@ -42,7 +42,12 @@ router.post("/signup", async (req, res) => {
 
     const hash = await bcrypt.hash(password, 12);
     const user = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(192837465)`;
+      await tx.$queryRaw`
+        WITH acquired_lock AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(192837465)
+        )
+        SELECT 1 AS locked FROM acquired_lock
+      `;
       const created = await tx.user.create({
         data: { name, email, passwordHash: hash },
       });
