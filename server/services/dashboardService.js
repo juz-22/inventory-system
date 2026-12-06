@@ -34,8 +34,9 @@ export async function getDashboardData(userId) {
 
   return {
     totalProducts: inventory.length,
-    lowStock: health.stockAlertProducts.length,
-    lowStockProducts: health.stockAlertProducts,
+    lowStock: health.lowStockProducts.length,
+    lowStockProducts: health.lowStockProducts,
+    outOfStock: health.outOfStockProducts.length,
     outOfStockProducts: health.outOfStockProducts,
     todaySales: salesToday.length,
     todayRevenue: salesToday.reduce(

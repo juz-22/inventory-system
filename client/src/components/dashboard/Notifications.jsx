@@ -33,7 +33,18 @@ function Notifications({
       title: "Low Stock Alert",
       message: `${dashboardData.lowStock} product(s) need restocking.`,
       time: "Today",
-      page: "/products",
+      page: "/products?filter=low-stock",
+    });
+  }
+
+  if (dashboardData?.outOfStock > 0) {
+    notifications.push({
+      id: "out-of-stock",
+      type: "warning",
+      title: "Out of Stock Alert",
+      message: `${dashboardData.outOfStock} product(s) are out of stock.`,
+      time: "Today",
+      page: "/products?filter=out-of-stock",
     });
   }
 

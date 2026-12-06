@@ -62,10 +62,20 @@ function DashboardStats({ dashboardData }) {
       icon: (
         <FaTriangleExclamation size={28} />
       ),
+      color: "bg-yellow-500/20 text-yellow-400",
+      hover: "hover:border-yellow-400",
+      action: "View Low Stock",
+      onClick: () => navigate("/products?filter=low-stock"),
+    },
+
+    {
+      title: "Out of Stock",
+      value: dashboardData?.outOfStock ?? 0,
+      icon: <FaTriangleExclamation size={28} />,
       color: "bg-red-500/20 text-red-400",
       hover: "hover:border-red-400",
-      action: "View Low Stock",
-      onClick: () => navigate("/products"),
+      action: "Review Out of Stock",
+      onClick: () => navigate("/products?filter=out-of-stock"),
     },
 
     {

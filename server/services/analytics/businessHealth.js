@@ -119,7 +119,7 @@ export function calculateBusinessHealth(products, sales, now = new Date()) {
         productNames.length ? `, including ${productNames.join(", ")}` : ""
       }.`,
       actionLabel: "Review inventory",
-      path: "/products",
+      path: "/products?filter=out-of-stock",
     });
   }
 

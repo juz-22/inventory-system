@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   FaTriangleExclamation,
   FaBoxOpen,
@@ -6,6 +7,7 @@ import {
 function LowStockWidget({
   dashboardData,
 }) {
+  const navigate = useNavigate();
   const lowStockProducts =
     dashboardData?.lowStockProducts || [];
 
@@ -27,7 +29,11 @@ function LowStockWidget({
 
         </div>
 
-        <button className="text-cyan-400 hover:text-cyan-300">
+        <button
+          type="button"
+          onClick={() => navigate("/products?filter=low-stock")}
+          className="text-cyan-400 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded"
+        >
           View All
         </button>
 
@@ -56,7 +62,7 @@ function LowStockWidget({
 
           lowStockProducts.map((product) => (
 
-            <button
+            <div
               key={product.id}
               className="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-yellow-400 rounded-xl p-4 transition-all duration-300"
             >
@@ -66,10 +72,9 @@ function LowStockWidget({
               </span>
 
               <span className="text-red-400 font-bold">
-                {product.quantity} left
+                {product.stock} left
               </span>
-
-            </button>
+            </div>
 
           ))
 

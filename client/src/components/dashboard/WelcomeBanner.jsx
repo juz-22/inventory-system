@@ -73,6 +73,14 @@ function WelcomeBanner({
               ⚠ Low Stock: {dashboardData?.lowStock ?? 0}
             </button>
 
+            <button
+              type="button"
+              onClick={() => navigate("/products?filter=out-of-stock")}
+              className="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl transition focus:outline-none focus:ring-2 focus:ring-white/70"
+            >
+              Out of Stock: {dashboardData?.outOfStock ?? 0}
+            </button>
+
           </div>
 
           <button

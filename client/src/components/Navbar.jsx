@@ -1,12 +1,30 @@
 import {
   FaBars,
 } from "react-icons/fa6";
+import { useLocation } from "react-router-dom";
 import { useCurrency } from "../context/CurrencyContext";
+
+const PAGE_TITLES = {
+  "/": "Dashboard",
+  "/products": "Products",
+  "/import-products": "Import Products",
+  "/sales": "Sales",
+  "/sales-history": "Sales History",
+  "/orders": "Orders",
+  "/suppliers": "Suppliers",
+  "/activity": "Activity",
+  "/analytics": "Analytics",
+};
 
 function Navbar({
   onMenuClick,
 }) {
   const { currency, currencies, changeCurrency } = useCurrency();
+  const { pathname } = useLocation();
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const pageTitle =
+    PAGE_TITLES[normalizedPath] ||
+    (normalizedPath.startsWith("/receipt/") ? "Receipt" : "InventorySys");
 
   return (
     <header className="h-16 flex-shrink-0 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 sm:px-6">
@@ -28,7 +46,7 @@ function Navbar({
         </button>
 
         <h2 className="text-lg sm:text-xl font-semibold truncate">
-          Dashboard
+          {pageTitle}
         </h2>
 
       </div>

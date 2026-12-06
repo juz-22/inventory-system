@@ -46,6 +46,10 @@ test("allows critical scores when stock and sales trend are both poor", () => {
 
   assert.equal(result.businessHealth, 0);
   assert.equal(result.healthBreakdown.outOfStockCount, 1);
+  const outOfStockInsight = result.coachInsights.find(
+    (insight) => insight.id === "restock-out-of-stock"
+  );
+  assert.equal(outOfStockInsight.path, "/products?filter=out-of-stock");
   assert.ok(result.coachInsights.some((insight) => insight.id === "review-sales-drop"));
 });
 
@@ -57,6 +61,8 @@ test("uses inventory alone until previous-period revenue is available", () => {
   );
 
   assert.equal(result.businessHealth, 60);
+  assert.equal(result.lowStockProducts.length, 1);
+  assert.equal(result.outOfStockProducts.length, 0);
   assert.equal(result.salesTrend.comparisonAvailable, false);
   assert.equal(result.healthBreakdown.salesTrendWeight, 0);
   assert.ok(result.coachInsights.some((insight) => insight.id === "restock-low-stock"));
