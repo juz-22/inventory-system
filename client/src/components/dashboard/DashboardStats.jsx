@@ -13,10 +13,14 @@ import {
   FaDollarSign,
 } from "react-icons/fa";
 import { useCurrency } from "../../context/CurrencyContext";
+import { useBusinessHealth } from "../../context/businessHealthContext";
+import { BUSINESS_HEALTH_THEMES } from "../../utils/businessHealthTheme";
 
 function DashboardStats({ dashboardData }) {
   const navigate = useNavigate();
   const { formatCurrency } = useCurrency();
+  const { score, level } = useBusinessHealth();
+  const healthTheme = BUSINESS_HEALTH_THEMES[level];
 
   const stats = [
     {
@@ -90,10 +94,10 @@ function DashboardStats({ dashboardData }) {
 
     {
       title: "Business Health",
-      value: `${dashboardData?.businessHealth ?? 100}%`,
+      value: `${score ?? dashboardData?.businessHealth ?? 100}%`,
       icon: <FaHeartPulse size={28} />,
-      color: "bg-emerald-500/20 text-emerald-400",
-      hover: "hover:border-emerald-400",
+      color: `${healthTheme.iconBackground} ${healthTheme.text}`,
+      hover: healthTheme.hover,
       action: "Business Coach",
       onClick: () =>
         document

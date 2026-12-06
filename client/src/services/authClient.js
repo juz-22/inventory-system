@@ -158,6 +158,9 @@ export async function authFetch(path, options = {}) {
       console.warn("Unable to read API response for offline caching.", error);
     });
   }
+  if (!["GET", "HEAD", "OPTIONS"].includes(method) && response.ok) {
+    window.dispatchEvent(new Event("inventory:data-changed"));
+  }
   return response;
 }
 

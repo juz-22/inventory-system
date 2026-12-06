@@ -3,16 +3,33 @@ import { Outlet } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import NavigationTour from "../components/NavigationTour";
 import { CurrencyProvider } from "../context/CurrencyContext";
 import { useAuth } from "../context/AuthContext";
+import BusinessHealthProvider from "../context/BusinessHealthProvider";
+import { useBusinessHealth } from "../context/businessHealthContext";
+import { BUSINESS_HEALTH_THEMES } from "../utils/businessHealthTheme";
 
 function MainLayout() {
+  return (
+    <BusinessHealthProvider>
+      <MainLayoutContent />
+    </BusinessHealthProvider>
+  );
+}
+
+function MainLayoutContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, signOut, online } = useAuth();
+  const { level, score } = useBusinessHealth();
+  const theme = BUSINESS_HEALTH_THEMES[level];
 
   return (
     <CurrencyProvider>
-      <div className="h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+      <div
+        data-health-level={level}
+        className={`h-screen overflow-hidden bg-gradient-to-br ${theme.gradient} text-white transition-colors duration-700`}
+      >
         {/* ====================================== */}
         {/* Layout */}
         {/* ====================================== */}
@@ -28,6 +45,16 @@ function MainLayout() {
             {/* Navbar */}
 
             <Navbar onMenuClick={() => setSidebarOpen(true)} />
+
+            <div
+              className={`h-1 flex-shrink-0 transition-colors duration-700 ${theme.accent}`}
+              role="status"
+              aria-label={
+                score === null
+                  ? "Business health is loading"
+                  : `Business health ${score} percent: ${theme.label}`
+              }
+            />
 
             {/* Offline notice */}
 
@@ -51,11 +78,17 @@ function MainLayout() {
 
             {/* Scrollable Content */}
 
-            <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+            <main
+              className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 transition-[background-image] duration-700"
+              style={{
+                backgroundImage: `radial-gradient(ellipse at 80% 0%, ${theme.glow}, transparent 58%)`,
+              }}
+            >
               <Outlet />
             </main>
           </div>
         </div>
+        <NavigationTour />
       </div>
     </CurrencyProvider>
   );

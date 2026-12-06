@@ -6,16 +6,22 @@ import {
   FaArrowTrendDown,
   FaChevronRight,
 } from "react-icons/fa6";
+import { useBusinessHealth } from "../../context/businessHealthContext";
+import {
+  BUSINESS_HEALTH_THEMES,
+  getBusinessHealthLevel,
+} from "../../utils/businessHealthTheme";
 
 function BusinessHealth({
   dashboardData,
 }) {
   const navigate = useNavigate();
+  const { score: currentScore } = useBusinessHealth();
 
   const score =
-    dashboardData?.businessHealth ?? 100;
-
-  const isHealthy = score >= 80;
+    currentScore ?? dashboardData?.businessHealth ?? 100;
+  const level = getBusinessHealthLevel(score);
+  const theme = BUSINESS_HEALTH_THEMES[level];
 
   return (
     <button
@@ -29,11 +35,7 @@ function BusinessHealth({
         <div className="flex items-center gap-3">
 
           <FaHeartPulse
-            className={
-              isHealthy
-                ? "text-green-400"
-                : "text-yellow-400"
-            }
+            className={theme.text}
             size={24}
           />
 
@@ -59,29 +61,21 @@ function BusinessHealth({
 
         <div
           className={`w-40 h-40 rounded-full border-8 flex items-center justify-center ${
-            isHealthy
-              ? "border-green-500"
-              : "border-yellow-500"
+            theme.ring
           }`}
         >
 
           <div className="text-center">
 
             <h1
-              className={`text-5xl font-bold ${
-                isHealthy
-                  ? "text-green-400"
-                  : "text-yellow-400"
-              }`}
+              className={`text-5xl font-bold ${theme.text}`}
             >
               {score}%
             </h1>
 
             <p className="text-slate-400 mt-2">
 
-              {isHealthy
-                ? "Excellent"
-                : "Needs Attention"}
+              {theme.label}
 
             </p>
 
@@ -105,11 +99,7 @@ function BusinessHealth({
               style={{
                 width: `${score}%`,
               }}
-              className={`h-full transition-all duration-700 ${
-                isHealthy
-                  ? "bg-green-500"
-                  : "bg-yellow-500"
-              }`}
+              className={`h-full transition-all duration-700 ${theme.fill}`}
             />
 
           </div>
@@ -117,14 +107,10 @@ function BusinessHealth({
         </div>
 
         <div
-          className={`flex items-center gap-2 mt-6 ${
-            isHealthy
-              ? "text-green-400"
-              : "text-yellow-400"
-          }`}
+          className={`flex items-center gap-2 mt-6 ${theme.text}`}
         >
 
-          {isHealthy ? (
+          {level === "healthy" ? (
             <FaArrowTrendUp />
           ) : (
             <FaArrowTrendDown />

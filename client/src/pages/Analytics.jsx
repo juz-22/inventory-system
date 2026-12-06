@@ -15,6 +15,10 @@ import {
 } from "react-icons/fa6";
 
 import { getAnalytics } from "../services/api/analyticsApi";
+import {
+  BUSINESS_HEALTH_THEMES,
+  getBusinessHealthLevel,
+} from "../utils/businessHealthTheme";
 import { useCurrency } from "../context/CurrencyContext";
 
 function Analytics() {
@@ -99,8 +103,8 @@ function Analytics() {
       analytics?.businessHealth ?? 0
     );
 
-  const isHealthy =
-    businessHealth >= 80;
+  const healthLevel = getBusinessHealthLevel(businessHealth);
+  const healthTheme = BUSINESS_HEALTH_THEMES[healthLevel];
 
   const totalCategoryRevenue =
     useMemo(() => {
@@ -245,9 +249,7 @@ function Analytics() {
 
             <div
               className={`w-44 h-44 rounded-full border-8 flex items-center justify-center ${
-                isHealthy
-                  ? "border-green-500"
-                  : "border-yellow-500"
+                healthTheme.ring
               }`}
             >
 
@@ -255,26 +257,20 @@ function Analytics() {
 
                 <FaHeartPulse
                   className={`mx-auto mb-2 text-2xl ${
-                    isHealthy
-                      ? "text-green-400"
-                      : "text-yellow-400"
+                    healthTheme.text
                   }`}
                 />
 
                 <h2
                   className={`text-5xl font-bold ${
-                    isHealthy
-                      ? "text-green-400"
-                      : "text-yellow-400"
+                    healthTheme.text
                   }`}
                 >
                   {businessHealth}%
                 </h2>
 
                 <p className="text-slate-400 mt-1">
-                  {isHealthy
-                    ? "Healthy"
-                    : "Needs Attention"}
+                  {healthTheme.label}
                 </p>
 
               </div>
@@ -289,10 +285,10 @@ function Analytics() {
 
             <div className="flex items-center gap-3 mb-3">
 
-              {isHealthy ? (
-                <FaArrowTrendUp className="text-green-400" />
+              {healthLevel === "healthy" ? (
+                <FaArrowTrendUp className={healthTheme.text} />
               ) : (
-                <FaArrowTrendDown className="text-yellow-400" />
+                <FaArrowTrendDown className={healthTheme.text} />
               )}
 
               <h2 className="text-2xl font-bold">
@@ -328,9 +324,7 @@ function Analytics() {
                     width: `${businessHealth}%`,
                   }}
                   className={`h-full transition-all duration-700 ${
-                    isHealthy
-                      ? "bg-green-500"
-                      : "bg-yellow-500"
+                    healthTheme.fill
                   }`}
                 />
 

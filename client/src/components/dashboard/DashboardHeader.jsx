@@ -4,6 +4,7 @@ import {
   FaUserCircle,
   FaWifi,
 } from "react-icons/fa";
+import { useAuth } from "../../context/AuthContext";
 import {
   clearSalesHistory,
   getSales,
@@ -12,6 +13,8 @@ import {
 } from "../../services/saleService";
 
 function DashboardHeader() {
+  const { user } = useAuth();
+  const displayName = user?.name?.trim() || user?.email || "Account";
   const [currentTime, setCurrentTime] =
     useState(new Date());
 
@@ -252,11 +255,11 @@ function DashboardHeader() {
           <div>
 
             <p className="font-semibold">
-              Admin
+              {displayName}
             </p>
 
             <span className="text-sm text-slate-400">
-              System Owner
+              {user?.email || "Account owner"}
             </span>
 
           </div>
@@ -268,23 +271,23 @@ function DashboardHeader() {
               className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
               role="dialog"
               aria-modal="true"
-              aria-labelledby="admin-profile-title"
+              aria-labelledby="account-profile-title"
             >
               <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
                 <div className="flex items-start justify-between gap-4 mb-6">
                   <div>
-                    <h2 id="admin-profile-title" className="text-2xl font-bold">
-                      Admin Profile
+                    <h2 id="account-profile-title" className="text-2xl font-bold">
+                      Account Profile
                     </h2>
                     {authenticated && (
-                      <p className="text-cyan-400 mt-1">Wah Ajavon</p>
+                      <p className="text-cyan-400 mt-1">{displayName}</p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => setProfileOpen(false)}
                     className="text-slate-400 hover:text-white text-xl"
-                    aria-label="Close admin profile"
+                    aria-label="Close account profile"
                   >
                     ×
                   </button>

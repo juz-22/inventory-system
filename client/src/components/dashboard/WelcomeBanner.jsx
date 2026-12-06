@@ -1,12 +1,15 @@
 import { FaArrowTrendUp } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useCurrency } from "../../context/CurrencyContext";
 
 function WelcomeBanner({
   dashboardData,
 }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { formatCurrency } = useCurrency();
+  const displayName = user?.name?.trim() || user?.email || "there";
   const hour = new Date().getHours();
 
   let greeting = "Good Evening";
@@ -25,7 +28,7 @@ function WelcomeBanner({
         <div>
 
           <h2 className="text-3xl font-bold">
-            {greeting}, Mr. Ajavon!
+            {greeting}, {displayName}!
           </h2>
 
           <p className="mt-3 text-cyan-100 text-lg">
